@@ -10,49 +10,100 @@
 </head>
 <body>
 
-<header class="wrap hero">
-  <p class="name">FreeFeet</p>
-  <h1>Steady Hands, Free Feet: Letting the Legs Choose the Pelvis for Humanoid Wiping on Feet and Knees</h1>
-  <p class="authors">Anonymous Authors · Under review</p>
-  <p class="tldr">Wiping a large surface takes steady pressure from the arm and steps from the legs. FreeFeet plans where the pelvis should go, then lets the legs choose the exact pelvis pose near that plan, so the arm can keep the pad pressed.</p>
+<header class="hero wrap">
+  <h1><span>FreeFeet</span> Steady Hands, Free Feet: Letting the Legs Choose the Pelvis for Humanoid Wiping on Feet and Knees</h1>
+  <p class="authors">Anonymous Authors</p>
+  <p class="venue">Under review</p>
+  <nav class="links" aria-label="Sections">
+    <a href="#video">Video</a><a href="#method">Method</a><a href="#robot">Real robot</a><a href="#results">Results</a><a href="#bibtex">BibTeX</a>
+  </nav>
 </header>
 
 <main>
-<section class="wrap" id="video" aria-label="Overview video">
-  <video controls playsinline preload="none" width="1920" height="1080" poster="assets/images/overview.jpg" src="assets/videos/overview.mp4"></video>
-  <p class="note">Overview video with narration and captions (5 min)</p>
-</section>
-
-<section class="wrap" id="robot">
-  <h2>On the real robot</h2>
-  <p>We train FreeFeet only in simulation and run it on a Unitree G1 without fine-tuning. The robot stands for the table and the wall, and kneels for the floor, the stair, and the low wall.</p>
-  <div class="tabs" role="tablist" aria-label="Surface">
-    <button role="tab" id="tab-table" aria-controls="clip" aria-selected="true" data-clip="table" data-h="364">Table</button>
-    <button role="tab" id="tab-wall" aria-controls="clip" aria-selected="false" tabindex="-1" data-clip="wall" data-h="376">Wall</button>
-    <button role="tab" id="tab-floor" aria-controls="clip" aria-selected="false" tabindex="-1" data-clip="floor" data-h="360">Floor</button>
-    <button role="tab" id="tab-stair" aria-controls="clip" aria-selected="false" tabindex="-1" data-clip="stair" data-h="376">Stair</button>
-    <button role="tab" id="tab-low_wall" aria-controls="clip" aria-selected="false" tabindex="-1" data-clip="low_wall" data-h="376">Low wall</button>
-  </div>
-  <div class="clip" id="clip" role="tabpanel" aria-labelledby="tab-table">
-    <video class="auto" id="clip-video" controls muted loop playsinline preload="none" width="1280" height="364" poster="assets/images/table.jpg" src="assets/videos/table.mp4"></video>
-    <span class="speed">4×</span>
+<section class="teaser">
+  <div class="wrap">
+    <img src="assets/images/teaser.jpg" width="2000" height="829" alt="A Unitree G1 wiping five surfaces: table, wall, floor, stair, and low wall, with the marks before, during, and after wiping.">
+    <div class="cols" aria-hidden="true"><span>Table</span><span>Wall</span><span>Floor</span><span>Stair</span><span>Low wall</span></div>
+    <p class="caption"><b>FreeFeet on a Unitree G1.</b> Top row: the area to wipe (orange). Rows below: the surface before, during, and after wiping, with the given path in green.</p>
   </div>
 </section>
 
-<section class="wrap" id="method">
-  <h2>How it works</h2>
-  <ol class="steps">
-    <li><h3>Plan the pelvis</h3><p>A high-level policy outputs pelvis waypoints from which the arm can reach the wiping path.</p></li>
-    <li><h3>Leave a band</h3><p>The leg policy pays no penalty while the pelvis stays within a small band around the plan.</p></li>
-    <li><h3>Let the arm guide the legs</h3><p>The leg policy also learns from the arm policy’s rewards. Inside the band, it chooses a pelvis pose that helps the arm press.</p></li>
-  </ol>
-  <a class="figure" href="assets/images/method.png"><img src="assets/images/method.png" width="2000" height="712" loading="lazy" alt="Method overview. A wiping path goes to the pelvis pose generator, whose pelvis plan with bands guides separate leg and arm policies, which then run on the real robot."></a>
+<section id="abstract">
+  <div class="wrap text">
+    <h2>Abstract</h2>
+    <p>Tables, walls, low walls, floors, and stairs are often larger than the area that a humanoid’s arm can reach. Our problem is to make a humanoid wipe such a surface along a given path while keeping its end effector (EE), a wiping pad, pressed on it. A reinforcement learning (RL) policy for all joints rarely learns to move a foot or knee to reach farther. Its reward for tracking the path drops during such a step. Leaning toward the path, in contrast, raises this reward immediately. The policy thus learns only to lean. A hierarchical design instead lets a high level decide where the robot goes and a low-level controller move the joints. An existing hierarchical design uses a low-level controller trained on sampled commands unrelated to wiping and then frozen. During wiping, the high level struggles to adjust its commands to compensate for this controller’s tracking errors. We propose FreeFeet, a hierarchical RL framework whose low-level controller is trained on wiping. We reward our high level when the arm can reach the path from each pelvis waypoint it outputs and from pelvis poses sampled in a band around that waypoint. If one low-level policy learned both to follow these waypoints and to press the EE, the rewards for the two tasks would conflict. We therefore split the low-level controller’s action space between a leg policy that keeps the pelvis within the band and an arm policy that presses the EE. The leg policy also learns to raise the arm policy’s rewards. Within the band, the leg policy thus chooses a pelvis pose from which the arm policy can keep the EE pressed. FreeFeet succeeds in at least 89.8% of simulated trials on each of the five surfaces listed above, whereas each baseline succeeds in fewer than half of the trials on at least one surface. Trained only in simulation, FreeFeet succeeds in every trial on a real Unitree G1 humanoid.</p>
+  </div>
 </section>
 
-<section class="wrap" id="results">
-  <h2>Results in simulation</h2>
-  <p>FreeFeet succeeds in at least 89.8% of trials on every surface. Each baseline falls below half on at least one.</p>
-  <div class="scroll" tabindex="0" role="region" aria-label="Success rate table">
+<section id="video" class="tint">
+  <div class="wrap">
+    <h2>Video</h2>
+    <video controls playsinline preload="none" width="1920" height="1080" poster="assets/images/overview.jpg" src="assets/videos/overview.mp4"></video>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2>Method</h2>
+    <a href="assets/images/method.png"><img src="assets/images/method.png" width="2000" height="712" loading="lazy" alt="Method overview. The pelvis pose generator turns a wiping path into a pelvis plan with bands. Separate leg and arm policies follow it, first in simulation and then on the real robot."></a>
+    <ol class="steps">
+      <li><h3>Plan the pelvis</h3><p>A high-level policy outputs pelvis waypoints from which the arm can reach the wiping path.</p></li>
+      <li><h3>Leave a band</h3><p>The leg policy pays no penalty while the pelvis stays within a small band around the plan.</p></li>
+      <li><h3>Mix in the arm’s rewards</h3><p>The leg policy also learns from the arm policy’s rewards. Inside the band, it chooses a pelvis pose that helps the arm press.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="robot" class="tint">
+  <div class="wrap">
+    <h2>Real Robot</h2>
+    <p class="lead">Trained only in simulation, run on a Unitree G1 without fine-tuning.</p>
+    <div class="viewer" data-viewer>
+    <div class="tabs" role="tablist" aria-label="Surface">
+      <button role="tab" id="tab-table" aria-controls="real" aria-selected="true" data-clip="table" data-h="364" data-note="Standing at a table. Right: view from above.">Table</button>
+      <button role="tab" id="tab-wall" aria-controls="real" aria-selected="false" tabindex="-1" data-clip="wall" data-h="376" data-note="Standing at a wall. Right: front view.">Wall</button>
+      <button role="tab" id="tab-floor" aria-controls="real" aria-selected="false" tabindex="-1" data-clip="floor" data-h="360" data-note="Kneeling on the floor. Right: view from above.">Floor</button>
+      <button role="tab" id="tab-stair" aria-controls="real" aria-selected="false" tabindex="-1" data-clip="stair" data-h="376" data-note="Kneeling at a stair.">Stair</button>
+      <button role="tab" id="tab-low_wall" aria-controls="real" aria-selected="false" tabindex="-1" data-clip="low_wall" data-h="376" data-note="Kneeling at a low wall. Right: front view.">Low wall</button>
+    </div>
+    <div class="clip" id="real" role="tabpanel" aria-labelledby="tab-table">
+      <video class="auto" controls muted loop playsinline preload="none" width="1280" height="364" poster="assets/images/table.jpg" src="assets/videos/table.mp4"></video>
+      <span class="speed">4×</span>
+    </div>
+    <p class="caption" aria-live="polite">Standing at a table. Right: view from above.</p>
+  </div>
+  </div>
+</section>
+
+<section id="comparison">
+  <div class="wrap">
+    <h2>Comparison in Simulation</h2>
+    <p class="lead">Every method gets the same wiping path. Played at 5×.</p>
+    <div class="viewer" data-viewer>
+    <div class="tabs" role="tablist" aria-label="Comparison">
+      <button role="tab" id="tab-compare_table" aria-controls="sim" aria-selected="true" data-clip="compare_table" data-h="510" data-note="FreeFeet steps along the table. EE-Only keeps its feet in place, and Online IK stops short of the first point.">Table</button>
+      <button role="tab" id="tab-compare_wall" aria-controls="sim" aria-selected="false" tabindex="-1" data-clip="compare_wall" data-h="510" data-note="Orange: pad touching the wall. Purple: pad in the air. Online IK reaches every point, but its pad is off the wall most of the time.">Wall</button>
+      <button role="tab" id="tab-compare_floor" aria-controls="sim" aria-selected="false" tabindex="-1" data-clip="compare_floor" data-h="510" data-note="FreeFeet leans down and wipes the whole path. The other two stop above the floor.">Floor</button>
+      <button role="tab" id="tab-compare_mixing" aria-controls="sim" aria-selected="false" tabindex="-1" data-clip="compare_mixing" data-h="510" data-note="Without mixing, the legs learn nothing from the arm, so the robot leans too little to reach the floor.">Without mixing</button>
+    </div>
+    <div class="clip" id="sim" role="tabpanel" aria-labelledby="tab-compare_table">
+      <video class="auto" controls muted loop playsinline preload="none" width="1440" height="510" poster="assets/images/compare_table.jpg" src="assets/videos/compare_table.mp4"></video>
+      
+    </div>
+    <p class="caption" aria-live="polite">FreeFeet steps along the table. EE-Only keeps its feet in place, and Online IK stops short of the first point.</p>
+  </div>
+    <figure>
+      <a href="assets/images/comparison.png"><img src="assets/images/comparison.png" width="2000" height="1054" loading="lazy" alt="How each baseline fails on the table, wall, and floor, next to FreeFeet, which succeeds."></a>
+      <figcaption class="caption"><b>How the baselines fail.</b> Each row uses the same path on one surface. EE: end effector, the wiping pad. ×: the pad’s target.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="results" class="tint">
+  <div class="wrap">
+    <h2>Results</h2>
+    <p class="lead">FreeFeet succeeds in at least 89.8% of simulated trials on every surface. Each baseline falls below half on at least one.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Success rate table">
   <table>
     <thead>
       <tr><th scope="col" rowspan="2">Success rate (%)</th><th scope="colgroup" colspan="2">Standing</th><th scope="colgroup" colspan="3">Kneeling</th></tr>
@@ -78,23 +129,32 @@
     </tbody>
   </table>
   </div>
-  <p class="note">128 wiping paths per surface, the same for every method. A trial succeeds if the pad arrives at every waypoint. Bold marks the highest rate. All baselines are our implementations.</p>
-</section>
-
-<section class="wrap" id="extension">
-  <h2>Extension: wiping from an instruction</h2>
-  <p>Told to “remove the blue marks,” a vision-language model selects the marks in a camera image, and FreeFeet wipes that region. We show this as a demo and did not evaluate it.</p>
-  <div class="clip narrow">
-    <video class="auto" controls muted loop playsinline preload="none" width="1280" height="720" poster="assets/images/instruction.jpg" src="assets/videos/instruction.mp4" aria-label="The robot wipes the blue marks"></video>
-    <span class="speed">4×</span>
+    <p class="caption">Success rate over 128 wiping paths per surface, the same for every method. A trial succeeds if the pad arrives at every waypoint. Bold: highest per surface. All baselines are our implementations.</p>
   </div>
 </section>
 
-<section class="wrap" id="abstract">
-  <details>
-    <summary>Abstract</summary>
-    <p>Tables, walls, low walls, floors, and stairs are often larger than the area that a humanoid’s arm can reach. Our problem is to make a humanoid wipe such a surface along a given path while keeping its end effector (EE), a wiping pad, pressed on it. A reinforcement learning (RL) policy for all joints rarely learns to move a foot or knee to reach farther. Its reward for tracking the path drops during such a step. Leaning toward the path, in contrast, raises this reward immediately. The policy thus learns only to lean. A hierarchical design instead lets a high level decide where the robot goes and a low-level controller move the joints. An existing hierarchical design uses a low-level controller trained on sampled commands unrelated to wiping and then frozen. During wiping, the high level struggles to adjust its commands to compensate for this controller’s tracking errors. We propose FreeFeet, a hierarchical RL framework whose low-level controller is trained on wiping. We reward our high level when the arm can reach the path from each pelvis waypoint it outputs and from pelvis poses sampled in a band around that waypoint. If one low-level policy learned both to follow these waypoints and to press the EE, the rewards for the two tasks would conflict. We therefore split the low-level controller’s action space between a leg policy that keeps the pelvis within the band and an arm policy that presses the EE. The leg policy also learns to raise the arm policy’s rewards. Within the band, the leg policy thus chooses a pelvis pose from which the arm policy can keep the EE pressed. FreeFeet succeeds in at least 89.8% of simulated trials on each of the five surfaces listed above, whereas each baseline succeeds in fewer than half of the trials on at least one surface. Trained only in simulation, FreeFeet succeeds in every trial on a real Unitree G1 humanoid.</p>
-  </details>
+<section id="extension">
+  <div class="wrap">
+    <h2>Extension: Wiping from an Instruction</h2>
+    <p class="lead">Told to “remove the blue marks,” a vision-language model selects the marks in a camera image, and FreeFeet wipes that region.</p>
+    <div class="clip narrow">
+      <video class="auto" controls muted loop playsinline preload="none" width="1280" height="720" poster="assets/images/instruction.jpg" src="assets/videos/instruction.mp4" aria-label="The robot wipes the blue marks"></video>
+      <span class="speed">4×</span>
+    </div>
+    <p class="caption">Demo only, not evaluated.</p>
+  </div>
+</section>
+
+<section id="bibtex" class="tint">
+  <div class="wrap text">
+    <h2>BibTeX</h2>
+<pre><code>@misc{freefeet,
+  title  = {Steady Hands, Free Feet: Letting the Legs Choose the
+            Pelvis for Humanoid Wiping on Feet and Knees},
+  author = {Anonymous},
+  note   = {Under review}
+}</code></pre>
+  </div>
 </section>
 </main>
 
